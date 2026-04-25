@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CTTRADING JOURNAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ══ DARK THEME (default) ══ */
+[data-theme="dark"]{
+  --bg:#080b10;--bg2:#0d1117;--bg3:#131920;
+  --border:#1e2a38;--accent:#00d4ff;--accent2:#00ff9d;
+  --red:#ff3b6b;--gold:#ffd54f;--text:#e8f0fe;
+  --muted:#5a7090;--card:#0f1923;--card2:#141e2b;--radius:12px;
+  --nav-h:64px;--shadow:rgba(0,0,0,.5);
+}
+/* ══ LIGHT THEME ══ */
+[data-theme="light"]{
+  --bg:#f0f4f8;--bg2:#ffffff;--bg3:#e8edf2;
+  --border:#d0dbe8;--accent:#0099cc;--accent2:#00aa66;
+  --red:#e0284f;--gold:#c8960a;--text:#0d1117;
+  --muted:#6b7fa3;--card:#ffffff;--card2:#f4f7fb;--radius:12px;
+  --nav-h:64px;--shadow:rgba(0,0,0,.12);
+}
+
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;overflow:hidden;transition:background .3s,color .3s}
+
+/* ── NOTIFICATION ── */
+.notif{position:fixed;top:18px;right:18px;padding:13px 20px;background:var(--card2);border:1px solid var(--border);border-radius:10px;font-size:.85rem;z-index:9999;animation:slideIn .3s ease;box-shadow:0 4px 20px var(--shadow)}
+.notif.ok{border-color:var(--accent2);color:var(--accent2)}.notif.err{border-color:var(--red);color:var(--red)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:8000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:100%;max-width:400px;box-shadow:0 0 40px var(--shadow)}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:10px}
+.modal p{font-size:.84rem;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+
+/* ── AUTH ── */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);
+  background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(0,212,255,.08) 0%,transparent 60%),
+  repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(30,42,56,.15) 39px,rgba(30,42,56,.15) 40px),
+  repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(30,42,56,.15) 39px,rgba(30,42,56,.15) 40px);
+  padding:20px;overflow-y:auto}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:460px;box-shadow:0 0 60px rgba(0,212,255,.06)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo h1{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:3px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.auth-logo p{color:var(--muted);font-size:.75rem;letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.tabs{display:flex;gap:4px;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:24px}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:.85rem;font-weight:500;background:transparent;color:var(--muted);transition:all .2s}
+.tab.active{background:var(--accent);color:#000;font-weight:600}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.72rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:var(--bg2)}
+.errmsg{color:var(--red);font-size:.74rem;margin-top:3px}
+.okmsg{color:var(--accent2);font-size:.78rem;margin-bottom:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border:none;border-radius:10px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:.9rem;font-weight:600;background:linear-gradient(135deg,var(--accent),#0099cc);color:#fff;transition:all .2s;text-decoration:none}
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+.btn.full{width:100%;margin-top:6px}
+.btn.danger{background:linear-gradient(135deg,var(--red),#cc2244);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn.green{background:linear-gradient(135deg,var(--accent2),#00aa66);color:#000}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#cc9900);color:#000}
+.btn.purple{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff}
+.btn.sm{padding:7px 14px;font-size:.8rem;margin-top:0}
+
+/* ── MAIN LAYOUT ── */
+#app-main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{height:52px;min-height:52px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.topbar-logo h2{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar-logo .admin-badge{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--gold),#cc9900);color:#000;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:7px;vertical-align:middle;letter-spacing:.5px}
+.topbar-user{display:flex;align-items:center;gap:8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;color:#000;flex-shrink:0}
+.avatar.admin-av{background:linear-gradient(135deg,var(--gold),#ff8c00)}
+.uname{font-size:.8rem;font-weight:500}
+.logout-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:.75rem;color:var(--red);background:none;border:1px solid rgba(255,59,107,.2);transition:background .15s}
+.logout-btn:hover{background:rgba(255,59,107,.08)}
+.content{flex:1;overflow-y:auto;background:var(--bg);padding:18px 16px;padding-bottom:calc(var(--nav-h) + 10px)}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{height:var(--nav-h);min-height:var(--nav-h);background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:stretch;flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:.57rem;font-family:'IBM Plex Sans',sans-serif;font-weight:500;transition:all .18s;position:relative;padding:0}
+.nav-item:hover{color:var(--text)}
+.nav-item.active{color:var(--accent)}
+.nav-item.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:32px;height:2px;background:var(--accent);border-radius:0 0 4px 4px}
+.nav-icon{font-size:1.2rem;line-height:1}
+.nav-item.add-btn .nav-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),#0099cc);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;box-shadow:0 0 16px rgba(0,212,255,.35);margin-bottom:2px;transition:transform .18s}
+.nav-item.add-btn:hover .nav-icon{transform:scale(1.08)}
+.nav-item.add-btn.active .nav-icon{background:linear-gradient(135deg,var(--accent2),#00aa66);box-shadow:0 0 16px rgba(0,255,157,.35)}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:20px}
+.ph h2{font-family:'Bebas Neue',sans-serif;font-size:1.75rem;letter-spacing:2px}
+.ph p{color:var(--muted);font-size:.81rem;margin-top:2px}
+
+/* ── STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:18px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc-green::before{background:var(--accent2)}.sc-blue::before{background:var(--accent)}.sc-red::before{background:var(--red)}.sc-gold::before{background:var(--gold)}
+.sc-label{font-size:.65rem;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.sc-val{font-family:'IBM Plex Mono',monospace;font-size:1.45rem;font-weight:600}
+.sc-val.pos{color:var(--accent2)}.sc-val.neg{color:var(--red)}.sc-val.blue{color:var(--accent)}.sc-val.gold{color:var(--gold)}
+.sc-sub{font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* ── CHARTS ── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.chart-title{font-size:.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.mini-bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:opacity .2s;cursor:pointer}
+.mini-bar:hover{opacity:.75}
+.bar-lbl{flex:1;font-size:.58rem;color:var(--muted);text-align:center}
+.wr-wrap{display:flex;align-items:center;gap:12px}
+.wr-circle{position:relative;width:76px;height:76px;flex-shrink:0}
+.wr-circle svg{transform:rotate(-90deg)}
+.wr-lbl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:700;color:var(--accent2)}
+.wr-stats{display:flex;flex-direction:column;gap:5px}
+.wr-row{display:flex;align-items:center;gap:6px;font-size:.74rem}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* ── TABLE ── */
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.table-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px}
+.table-top h3{font-size:.84rem;font-weight:600}
+.search-box{padding:7px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:.78rem;outline:none;width:150px}
+.tbl{width:100%;border-collapse:collapse;min-width:480px}
+.tbl th{padding:9px 12px;text-align:left;font-size:.63rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 12px;font-size:.75rem;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace}
+.tbl tr:hover td{background:var(--card2)}
+.tbl tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:.66rem;font-weight:600}
+.badge.long{background:rgba(0,255,157,.12);color:var(--accent2)}.badge.short{background:rgba(255,59,107,.12);color:var(--red)}
+.profit{color:var(--accent2)}.loss{color:var(--red)}
+.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:.82rem}
+
+/* ── FORM ── */
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.form-section h3{font-size:.72rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.img-upload{display:flex;gap:10px;flex-wrap:wrap}
+.img-box{width:90px;height:70px;border:2px dashed var(--border);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s;font-size:.65rem;color:var(--muted);gap:3px;overflow:hidden}
+.img-box:hover{border-color:var(--accent)}.img-box.filled{border-style:solid;border-color:var(--accent)}
+
+/* ── JOURNAL ── */
+.j-editor{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.j-date-title{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:2px;color:var(--accent);margin-bottom:10px}
+.j-textarea{width:100%;min-height:220px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:.86rem;line-height:1.7;outline:none;resize:vertical;transition:border-color .2s}
+.j-textarea:focus{border-color:var(--accent)}
+.j-entries{margin-bottom:14px}
+.j-day{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:.79rem;border:1px solid var(--border);margin-bottom:5px;background:var(--card)}
+.j-day.active{background:rgba(0,212,255,.1);border-color:rgba(0,212,255,.25);color:var(--accent)}
+.j-day:hover:not(.active){background:var(--card2)}
+.j-day-date{font-weight:600}.j-day-prev{color:var(--muted);font-size:.71rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── MENU ── */
+.menu-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px}
+.menu-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:14px}
+.menu-card:hover{border-color:var(--accent);background:var(--card2);transform:translateX(3px)}
+.menu-icon{font-size:1.8rem;flex-shrink:0}
+.menu-card h3{font-size:.9rem;font-weight:600;margin-bottom:3px}
+.menu-card p{font-size:.73rem;color:var(--muted);line-height:1.4}
+
+/* ── STRATEGY ── */
+.strat-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.strat-name{font-weight:600;font-size:.88rem}.strat-meta{font-size:.73rem;color:var(--muted);margin-top:2px}
+
+/* ── REPORT BARS ── */
+.rep-bar-row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.rep-bar-lbl{width:70px;font-size:.73rem;color:var(--muted);text-align:right;flex-shrink:0}
+.rep-bar-track{flex:1;height:9px;background:var(--bg2);border-radius:20px;overflow:hidden}
+.rep-bar-fill{height:100%;border-radius:20px;transition:width .8s ease}
+.rep-bar-val{width:58px;font-size:.73rem;font-family:'IBM Plex Mono',monospace;flex-shrink:0}
+
+/* ── EQUITY CURVE ── */
+.equity-wrap{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;position:relative}
+.equity-svg{width:100%;height:160px;display:block}
+.equity-label{font-size:.65rem;color:var(--muted)}
+.equity-tooltip{position:absolute;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:.73rem;pointer-events:none;display:none;z-index:100;font-family:'IBM Plex Mono',monospace}
+
+/* ── CALENDAR ── */
+.cal-nav{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cal-nav h3{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:2px;flex:1;text-align:center}
+.cal-nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 13px;cursor:pointer;font-size:1rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-hdr{text-align:center;font-size:.62rem;color:var(--muted);padding:4px 0;letter-spacing:.8px;text-transform:uppercase}
+.cal-day{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.65rem;cursor:pointer;border:1px solid var(--border);transition:transform .15s}
+.cal-day:hover{transform:scale(1.07)}.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day-num{font-weight:600}.cal-day-pnl{font-family:'IBM Plex Mono',monospace;font-size:.55rem;margin-top:1px}
+.cal-day.prof{background:rgba(0,255,157,.1);border-color:rgba(0,255,157,.3);color:var(--accent2)}
+.cal-day.los{background:rgba(255,59,107,.1);border-color:rgba(255,59,107,.3);color:var(--red)}
+.cal-legend{display:flex;gap:16px;margin-top:13px;font-size:.73rem}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;opacity:.75}
+
+/* ── SETTINGS ── */
+.settings-section{margin-bottom:22px}
+.settings-section-title{font-size:.68rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:10px;padding-left:4px;display:flex;align-items:center;gap:8px}
+.settings-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.settings-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;cursor:pointer;transition:all .18s}
+.settings-item:hover{border-color:var(--accent);background:var(--card2)}
+.settings-item.danger-item:hover{border-color:var(--red);background:rgba(255,59,107,.05)}
+.si-left{display:flex;align-items:center;gap:12px}
+.si-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.si-icon.blue{background:rgba(0,212,255,.12)}.si-icon.green{background:rgba(0,255,157,.12)}.si-icon.gold{background:rgba(255,213,79,.12)}.si-icon.red{background:rgba(255,59,107,.12)}.si-icon.purple{background:rgba(167,139,250,.12)}.si-icon.orange{background:rgba(255,140,0,.12)}
+.si-title{font-size:.86rem;font-weight:600;margin-bottom:2px}
+.si-desc{font-size:.72rem;color:var(--muted)}
+.si-right{color:var(--muted);font-size:.9rem;flex-shrink:0}
+.toggle{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:24px;transition:.3s;cursor:pointer}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--accent2)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px)}
+.profile-card{background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(0,255,157,.04));border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.profile-avatar-lg{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:#000;flex-shrink:0}
+.profile-avatar-lg.admin{background:linear-gradient(135deg,var(--gold),#ff8c00)}
+.profile-info h3{font-size:.95rem;font-weight:700;margin-bottom:2px}
+.profile-info p{font-size:.75rem;color:var(--muted)}
+.profile-info .tag{display:inline-flex;align-items:center;gap:5px;margin-top:5px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:.68rem;color:var(--muted)}
+.profile-info .tag.admin-tag{background:rgba(255,213,79,.12);border-color:rgba(255,213,79,.3);color:var(--gold)}
+.sync-status{display:inline-flex;align-items:center;gap:6px;font-size:.73rem;padding:4px 10px;border-radius:20px;background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.25);color:var(--gold)}
+.sync-status.online{background:rgba(0,255,157,.1);border-color:rgba(0,255,157,.25);color:var(--accent2)}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── APPEARANCE ── */
+.theme-picker{display:flex;gap:10px;margin-top:8px}
+.theme-opt{flex:1;padding:12px 8px;border-radius:10px;border:2px solid var(--border);cursor:pointer;text-align:center;transition:all .2s;font-size:.78rem;font-weight:600}
+.theme-opt:hover{border-color:var(--accent)}
+.theme-opt.selected{border-color:var(--accent);background:rgba(0,212,255,.08);color:var(--accent)}
+.theme-opt .theme-preview{width:100%;height:36px;border-radius:7px;margin-bottom:7px;display:flex;overflow:hidden}
+.theme-preview-dark{background:#080b10;flex:1}
+.theme-preview-dark-inner{width:40%;background:#0d1117;height:100%}
+.theme-preview-light{background:#f0f4f8;flex:1}
+.theme-preview-light-inner{width:40%;background:#ffffff;height:100%}
+.accent-colors{display:flex;gap:8px;margin-top:10px}
+.accent-dot{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border-color .2s}
+.accent-dot:hover,.accent-dot.selected{border-color:var(--text)}
+
+/* ── ADMIN PANEL ── */
+.admin-badge-big{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--gold),#ff8c00);color:#000;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.5px}
+.admin-user-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.admin-user-info h4{font-size:.85rem;font-weight:600;margin-bottom:2px}
+.admin-user-info p{font-size:.72rem;color:var(--muted)}
+.admin-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.admin-stat-val{font-family:'IBM Plex Mono',monospace;font-size:1.6rem;font-weight:700;color:var(--accent)}
+.admin-stat-lbl{font-size:.68rem;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+
+/* ── PRIVACY ── */
+.privacy-content{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;font-size:.82rem;line-height:1.8;color:var(--muted)}
+.privacy-content h4{color:var(--text);font-size:.88rem;margin:14px 0 6px;font-weight:600}
+.privacy-content h4:first-child{margin-top:0}
+
+.sub-back{margin-bottom:14px}
+.inline-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.saved-ok{color:var(--accent2);font-size:.78rem}
+.divider{height:1px;background:var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="auth-section">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <h1>CTTRADING</h1>
+        <p>Trading Journal Pro</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tab-login" onclick="switchTab('login')">Connexion</button>
+        <button class="tab" id="tab-register" onclick="switchTab('register')">Inscription</button>
+      </div>
+      <div id="auth-msg"></div>
+      <div id="form-login">
+        <div class="field"><label>Email</label><input type="email" id="l-email" placeholder="jean@email.com"/></div>
+        <div class="field"><label>Mot de passe</label><input type="password" id="l-pass" placeholder="••••••••"/></div>
+        <div id="l-err" class="errmsg"></div>
+        <button class="btn full" onclick="doLogin()">Se connecter</button>
+      </div>
+      <div id="form-register" style="display:none">
+        <div class="field"><label>Nom complet</label><input id="r-name" placeholder="Jean Dupont"/><div class="errmsg" id="e-name"></div></div>
+        <div class="field"><label>Pays</label>
+          <select id="r-country">
+            <option value="">Sélectionner...</option>
+            <option>Haiti</option><option>United States</option><option>France</option><option>Canada</option>
+            <option>Brazil</option><option>Mexico</option><option>Germany</option><option>United Kingdom</option>
+            <option>China</option><option>Japan</option><option>Nigeria</option><option>South Africa</option><option>Other</option>
+          </select><div class="errmsg" id="e-country"></div>
+        </div>
+        <div class="field"><label>Adresse</label><input id="r-address" placeholder="123 Rue Principale"/><div class="errmsg" id="e-address"></div></div>
+        <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="jean@email.com"/><div class="errmsg" id="e-email"></div></div>
+        <div class="field"><label>Confirmer l'email</label><input type="email" id="r-email2" placeholder="Répéter l'email"/><div class="errmsg" id="e-email2"></div></div>
+        <div class="field"><label>Téléphone</label><input id="r-phone" placeholder="+509 3700 0000"/><div class="errmsg" id="e-phone"></div></div>
+        <div class="field"><label>Créer mot de passe</label><input type="password" id="r-pass" placeholder="Min. 6 caractères"/><div class="errmsg" id="e-pass"></div></div>
+        <div class="field"><label>Confirmer mot de passe</label><input type="password" id="r-pass2" placeholder="Répéter le mot de passe"/><div class="errmsg" id="e-pass2"></div></div>
+        <button class="btn full" onclick="doRegister()">Créer mon compte</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app-main" style="display:none">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <h2>CTTRADING <span id="admin-badge-top" style="display:none" class="admin-badge">👑 ADMIN</span></h2>
+    </div>
+    <div class="topbar-user">
+      <div class="avatar" id="sb-avatar">CT</div>
+      <div class="uname" id="sb-name">Trader</div>
+      <button class="logout-btn" onclick="doLogout()">🚪</button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-dash" onclick="goPage('dash')"><span class="nav-icon">⚡</span><span>Dash</span></button>
+    <button class="nav-item" id="nav-histo" onclick="goPage('histo')"><span class="nav-icon">📜</span><span>Histo</span></button>
+    <button class="nav-item add-btn" id="nav-add" onclick="goPage('add')"><span class="nav-icon">＋</span><span>Add</span></button>
+    <button class="nav-item" id="nav-journal" onclick="goPage('journal')"><span class="nav-icon">📖</span><span>Journal</span></button>
+    <button class="nav-item" id="nav-settings" onclick="goPage('settings')"><span class="nav-icon">⚙️</span><span>Settings</span></button>
+  </nav>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <p id="modal-body"></p>
+    <div class="modal-btns">
+      <button class="btn ghost sm" onclick="closeModal()">Annuler</button>
+      <button class="btn danger sm" id="modal-confirm">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+// ADMIN ACCOUNT (hardcoded)
+// ════════════════════════════════════════
+var ADMIN={
+  id:'admin_001',
+  fullname:'Carl-Roobens Pierre',
+  email:'carlroobenspierre15@gmail.com',
+  phone:'41508737',
+  country:'Haiti',
+  address:'Haiti',
+  passHash:null,// set below
+  isAdmin:true,
+  createdAt:'2025-01-01T00:00:00.000Z'
+};
+
+// ════════════════════════════════════════
+// DB
+// ════════════════════════════════════════
+var DB_KEY='cttrading_db_v3';
+function getDB(){
+  try{return JSON.parse(localStorage.getItem(DB_KEY))||{users:[],trades:{},journals:{},strategies:{}}}
+  catch(e){return{users:[],trades:{},journals:{},strategies:{}}}
+}
+function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db))}
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return h.toString(36)}
+
+// Set admin password hash
+ADMIN.passHash=hash('Carlinsky@123');
+
+// ════════════════════════════════════════
+// APP SETTINGS
+// ════════════════════════════════════════
+var appSettings={
+  theme:'dark',
+  accentColor:'#00d4ff',
+  notifications:true,
+  sound:false,
+  currency:'USD',
+  language:'fr'
+};
+try{var _s=localStorage.getItem('ct_settings_v3');if(_s)appSettings=Object.assign(appSettings,JSON.parse(_s))}catch(e){}
+function saveSettings(){localStorage.setItem('ct_settings_v3',JSON.stringify(appSettings))}
+function applyTheme(){document.documentElement.setAttribute('data-theme',appSettings.theme)}
+applyTheme();
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+var currentUser=null,currentPage='dash',menuSub=null,settingsSub=null;
+try{var _u=sessionStorage.getItem('ct_user_v3');if(_u)currentUser=JSON.parse(_u)}catch(e){}
+
+// ════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════
+function notify(msg,type){
+  var el=document.createElement('div');
+  el.className='notif '+(type||'ok');el.textContent=msg;
+  document.body.appendChild(el);setTimeout(function(){el.remove()},3200);
+}
+function getTrades(){
+  if(currentUser.isAdmin)return[];
+  var db=getDB();return(db.trades[currentUser.id]||[])
+}
+function saveTrades(arr){var db=getDB();db.trades[currentUser.id]=arr;saveDB(db)}
+function getJournals(){var db=getDB();return(db.journals[currentUser.id]||{})}
+function saveJournals(obj){var db=getDB();db.journals[currentUser.id]=obj;saveDB(db)}
+function getStrategies(){var db=getDB();return(db.strategies[currentUser.id]||[])}
+function saveStrategies(arr){var db=getDB();db.strategies[currentUser.id]=arr;saveDB(db)}
+function initials(name){return(name||'CT').split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()}
+function fmtDate(d){if(!d)return'—';return d.slice(0,10)}
+
+// ════════════════════════════════════════
+// MODAL
+// ════════════════════════════════════════
+var _modalCb=null;
+function openModal(title,body,cb,btnLabel){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-confirm').textContent=btnLabel||'Confirmer';
+  _modalCb=cb;
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';_modalCb=null}
+document.getElementById('modal-confirm').onclick=function(){if(_modalCb)_modalCb();closeModal()}
+
+// ════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════
+function switchTab(tab){
+  document.getElementById('form-login').style.display=tab==='login'?'':'none';
+  document.getElementById('form-register').style.display=tab==='register'?'':'none';
+  document.getElementById('tab-login').className='tab'+(tab==='login'?' active':'');
+  document.getElementById('tab-register').className='tab'+(tab==='register'?' active':'');
+  document.getElementById('auth-msg').innerHTML='';
+  clearRegErrors();
+}
+function clearRegErrors(){['name','country','address','email','email2','phone','pass','pass2'].forEach(function(k){document.getElementById('e-'+k).textContent=''})}
+function setErr(id,msg){document.getElementById('e-'+id).textContent=msg}
+
+function doRegister(){
+  clearRegErrors();
+  var name=document.getElementById('r-name').value.trim();
+  var country=document.getElementById('r-country').value;
+  var address=document.getElementById('r-address').value.trim();
+  var email=document.getElementById('r-email').value.trim();
+  var email2=document.getElementById('r-email2').value.trim();
+  var phone=document.getElementById('r-phone').value.trim();
+  var pass=document.getElementById('r-pass').value;
+  var pass2=document.getElementById('r-pass2').value;
+  var ok=true;
+  if(!name){setErr('name','Obligatoire');ok=false}
+  if(!country){setErr('country','Obligatoire');ok=false}
+  if(!address){setErr('address','Obligatoire');ok=false}
+  if(!email||!email.includes('@')){setErr('email','Email invalide');ok=false}
+  if(email!==email2){setErr('email2','Emails ne correspondent pas');ok=false}
+  if(!phone){setErr('phone','Obligatoire');ok=false}
+  if(pass.length<6){setErr('pass','Minimum 6 caractères');ok=false}
+  if(pass!==pass2){setErr('pass2','Mots de passe ne correspondent pas');ok=false}
+  if(email===ADMIN.email){setErr('email','Email déjà utilisé');return}
+  if(!ok)return;
+  var db=getDB();
+  if(db.users.find(function(u){return u.email===email})){setErr('email','Email déjà utilisé');return}
+  var user={id:Date.now(),fullname:name,country:country,address:address,email:email,phone:phone,passHash:hash(pass),isAdmin:false,createdAt:new Date().toISOString()};
+  db.users.push(user);db.trades[user.id]=[];db.journals[user.id]={};db.strategies[user.id]=[];
+  saveDB(db);
+  document.getElementById('auth-msg').innerHTML='<div class="okmsg">✅ Compte créé! Connectez-vous maintenant.</div>';
+  switchTab('login');
+  document.getElementById('l-email').value=email;
+}
+
+function doLogin(){
+  var email=document.getElementById('l-email').value.trim();
+  var pass=document.getElementById('l-pass').value;
+  var errEl=document.getElementById('l-err');
+
+  // Check admin first
+  if(email===ADMIN.email && hash(pass)===ADMIN.passHash){
+    currentUser=ADMIN;
+    sessionStorage.setItem('ct_user_v3',JSON.stringify(ADMIN));
+    loginSuccess(ADMIN);return;
+  }
+
+  var db=getDB();
+  var user=db.users.find(function(u){return u.email===email&&u.passHash===hash(pass)});
+  if(!user){errEl.textContent='Email ou mot de passe incorrect.';return}
+  errEl.textContent='';
+  currentUser=user;
+  sessionStorage.setItem('ct_user_v3',JSON.stringify(user));
+  loginSuccess(user);
+}
+
+function loginSuccess(user){
+  document.getElementById('auth-section').style.display='none';
+  document.getElementById('app-main').style.display='flex';
+  var av=document.getElementById('sb-avatar');
+  av.textContent=initials(user.fullname);
+  if(user.isAdmin){av.className='avatar admin-av';document.getElementById('admin-badge-top').style.display=''}
+  else{av.className='avatar';document.getElementById('admin-badge-top').style.display='none'}
+  document.getElementById('sb-name').textContent=user.fullname.split(' ')[0];
+  goPage(user.isAdmin?'admin':'dash');
+}
+
+function doLogout(){
+  openModal('🚪 Déconnexion','Voulez-vous vraiment vous déconnecter?',function(){
+    sessionStorage.removeItem('ct_user_v3');currentUser=null;
+    document.getElementById('app-main').style.display='none';
+    document.getElementById('auth-section').style.display='';
+    document.getElementById('l-email').value='';document.getElementById('l-pass').value='';
+  },'Se déconnecter');
+}
+
+// Auto login
+if(currentUser){loginSuccess(currentUser)}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function goPage(page){
+  currentPage=page;menuSub=null;settingsSub=null;
+  var pages=['dash','histo','add','journal','settings','admin'];
+  pages.forEach(function(p){
+    var el=document.getElementById('nav-'+p);
+    if(!el)return;
+    el.className='nav-item'+(p==='add'?' add-btn':'')+(p===page?' active':'');
+  });
+  render();
+}
+function render(){
+  var c=document.getElementById('content');
+  if(currentPage==='dash')c.innerHTML=renderDash();
+  else if(currentPage==='histo')c.innerHTML=renderHisto();
+  else if(currentPage==='add')c.innerHTML=renderAdd();
+  else if(currentPage==='journal')c.innerHTML=renderJournal();
+  else if(currentPage==='settings')c.innerHTML=renderSettings();
+  else if(currentPage==='admin')c.innerHTML=renderAdmin();
+  else if(currentPage==='menu')c.innerHTML=renderMenu();
+  afterRender();
+}
+
+// ════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════
+function renderDash(){
+  var trades=getTrades();
+  var total=trades.reduce(function(s,t){return s+(t.result||0)},0);
+  var wins=trades.filter(function(t){return(t.result||0)>0});
+  var wr=trades.length?Math.round(wins.length/trades.length*100):0;
+  var best=trades.length?Math.max.apply(null,trades.map(function(t){return t.result||0})):0;
+  var radius=34,circ=2*Math.PI*radius,dash=circ-(wr/100)*circ;
+  var days=[];
+  for(var i=6;i>=0;i--){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var key=d.toISOString().slice(0,10);
+    var lbl=d.toLocaleDateString('fr-FR',{weekday:'short'});
+    var pnl=trades.filter(function(t){return t.date&&t.date.slice(0,10)===key}).reduce(function(s,t){return s+(t.result||0)},0);
+    days.push({lbl:lbl,pnl:pnl});
+  }
+  var maxAbs=Math.max.apply(null,days.map(function(d){return Math.abs(d.pnl)}).concat([1]));
+  var barsHtml=days.map(function(d){
+    var h=Math.max(Math.abs(d.pnl)/maxAbs*80,4);
+    var col=d.pnl>=0?'var(--accent2)':'var(--red)';
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center"><div class="mini-bar" style="height:'+h+'px;background:'+col+';width:100%"></div><div class="bar-lbl">'+d.lbl+'</div></div>';
+  }).join('');
+  var last5=trades.slice(-5).reverse();
+  var rowsHtml=last5.length?last5.map(function(t){
+    var pnl=t.result||0;
+    return '<tr><td>'+fmtDate(t.date)+'</td><td style="font-weight:600">'+t.symbol+'</td><td><span class="badge '+(t.direction==='Long'?'long':'short')+'">'+t.direction+'</span></td><td>'+t.entry+'</td><td>'+t.exit+'</td><td class="'+(pnl>=0?'profit':'loss')+'">'+(pnl>=0?'+':'')+pnl.toFixed(2)+'$</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="empty-state">Aucun trade encore. Cliquez + pour ajouter!</td></tr>';
+  return '<div class="ph"><h2>Dashboard</h2><p>Vue d\'ensemble de vos performances</p></div>'+
+  '<div class="stats-grid">'+
+  '<div class="stat-card sc-green"><div class="sc-label">Total P&L</div><div class="sc-val '+(total>=0?'pos':'neg')+'">'+(total>=0?'+':'')+total.toFixed(2)+'$</div><div class="sc-sub">Profit/Perte total</div></div>'+
+  '<div class="stat-card sc-blue"><div class="sc-label">Win Rate</div><div class="sc-val blue">'+wr+'%</div><div class="sc-sub">'+wins.length+'W / '+(trades.length-wins.length)+'L</div></div>'+
+  '<div class="stat-card sc-gold"><div class="sc-label">Trades</div><div class="sc-val gold">'+trades.length+'</div><div class="sc-sub">Total enregistrés</div></div>'+
+  '<div class="stat-card sc-red"><div class="sc-label">Meilleur</div><div class="sc-val pos">+'+best.toFixed(2)+'$</div><div class="sc-sub">Gain max</div></div>'+
+  '</div>'+
+  '<div class="chart-row">'+
+  '<div class="chart-card"><div class="chart-title">P&L — 7 Jours</div><div style="display:flex;align-items:flex-end;gap:4px;height:80px">'+barsHtml+'</div></div>'+
+  '<div class="chart-card"><div class="chart-title">Win Rate</div><div class="wr-wrap"><div class="wr-circle"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="34" fill="none" stroke="var(--border)" stroke-width="7"/><circle cx="38" cy="38" r="34" fill="none" stroke="var(--accent2)" stroke-width="7" stroke-dasharray="'+circ.toFixed(1)+'" stroke-dashoffset="'+dash.toFixed(1)+'" stroke-linecap="round"/></svg><div class="wr-lbl">'+wr+'%</div></div><div class="wr-stats"><div class="wr-row"><div class="dot" style="background:var(--accent2)"></div>Win: '+wins.length+'</div><div class="wr-row"><div class="dot" style="background:var(--red)"></div>Loss: '+(trades.length-wins.length)+'</div></div></div></div>'+
+  '</div>'+
+  '<div class="table-wrap"><div class="table-top"><h3>5 Derniers Trades</h3><button class="btn sm ghost" onclick="goPage(\'histo\')">Voir tout →</button></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Symbol</th><th>Dir.</th><th>Entry</th><th>Exit</th><th>P&L</th></tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+}
+
+// ════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════
+function renderHisto(filter){
+  var trades=getTrades();
+  var f=filter||'';
+  var filtered=f?trades.filter(function(t){return(t.symbol||'').toLowerCase().includes(f.toLowerCase())}):trades;
+  var rows=filtered.length?filtered.slice().reverse().map(function(t,ri){
+    var realIdx=filtered.length-1-ri;
+    var pnl=t.result||0;
+    return '<tr><td>'+fmtDate(t.date)+'</td><td style="font-weight:600">'+t.symbol+'</td><td><span class="badge '+(t.direction==='Long'?'long':'short')+'">'+t.direction+'</span></td><td>'+t.entry+'</td><td style="color:var(--red)">'+t.sl+'</td><td style="color:var(--accent2)">'+t.tp+'</td><td>'+t.exit+'</td><td class="'+(pnl>=0?'profit':'loss')+'">'+(pnl>=0?'+':'')+pnl.toFixed(2)+'$</td><td><button class="btn danger sm" onclick="deleteTrade('+realIdx+')">✕</button></td></tr>';
+  }).join(''):'<tr><td colspan="9" class="empty-state">Aucun trade trouvé.</td></tr>';
+  return '<div class="ph"><h2>Historique</h2><p>Tous vos trades enregistrés</p></div>'+
+  '<div class="table-wrap"><div class="table-top"><h3>Trades ('+filtered.length+')</h3><input class="search-box" placeholder="🔍 Symbol..." oninput="renderHistoFilter(this.value)" id="histo-search" value="'+f+'"/></div>'+
+  '<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Symbol</th><th>Dir.</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>P&L</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+function renderHistoFilter(v){document.getElementById('content').innerHTML=renderHisto(v);var el=document.getElementById('histo-search');if(el){el.value=v;el.focus()}}
+function deleteTrade(idx){
+  openModal('Supprimer le trade','Voulez-vous vraiment supprimer ce trade? Action irréversible.',function(){
+    var trades=getTrades();trades.splice(idx,1);saveTrades(trades);notify('Trade supprimé');render();
+  },'Supprimer');
+}
+
+// ════════════════════════════════════════
+// ADD TRADE
+// ════════════════════════════════════════
+function renderAdd(){
+  return '<div class="ph"><h2>Nouveau Trade</h2><p>Enregistrez un nouveau trade</p></div>'+
+  '<div class="form-section"><h3>📊 Données Techniques</h3><div class="form-grid">'+
+  '<div class="field"><label>Symbol</label><input id="a-sym" placeholder="GOLD, EURUSD..."/></div>'+
+  '<div class="field"><label>Date entrée</label><input type="datetime-local" id="a-date"/></div>'+
+  '<div class="field"><label>Direction</label><select id="a-dir"><option>Long</option><option>Short</option></select></div>'+
+  '<div class="field"><label>Prix entrée</label><input id="a-entry" placeholder="1850.50"/></div>'+
+  '<div class="field"><label>Stop Loss</label><input id="a-sl" placeholder="1845.00"/></div>'+
+  '<div class="field"><label>Take Profit</label><input id="a-tp" placeholder="1860.00"/></div>'+
+  '<div class="field"><label>Condition</label><input id="a-cond" placeholder="Breakout, Retest..."/></div>'+
+  '<div class="field"><label>Type</label><select id="a-type"><option>Scalp</option><option>Day Trade</option><option>Swing</option><option>Position</option></select></div>'+
+  '<div class="field"><label>Session</label><select id="a-sess"><option>London</option><option>New York</option><option>Asian</option><option>Pre-Market</option></select></div>'+
+  '<div class="field"><label>Prix sortie</label><input id="a-exit" placeholder="1858.00"/></div>'+
+  '<div class="field"><label>Date sortie</label><input type="datetime-local" id="a-exitd"/></div>'+
+  '<div class="field"><label>Résultat ($)</label><input id="a-res" placeholder="+150 ou -50"/></div>'+
+  '</div><div class="field" style="margin-top:4px"><label>Note</label><input id="a-note" placeholder="Setup observé, raison du trade..."/></div></div>'+
+  '<div class="form-section"><h3>🖼️ Captures d\'écran</h3><div class="img-upload">'+
+  '<label><div class="img-box" id="box1"><span style="font-size:1.2rem">📷</span><span>Image 1</span></div><input type="file" accept="image/*" style="display:none" onchange="loadImg(this,\'box1\',\'img1\')"/></label>'+
+  '<label><div class="img-box" id="box2"><span style="font-size:1.2rem">📷</span><span>Image 2</span></div><input type="file" accept="image/*" style="display:none" onchange="loadImg(this,\'box2\',\'img2\')"/></label>'+
+  '<label><div class="img-box" id="box3"><span style="font-size:1.2rem">📷</span><span>Image 3</span></div><input type="file" accept="image/*" style="display:none" onchange="loadImg(this,\'box3\',\'img3\')"/></label>'+
+  '</div></div>'+
+  '<button class="btn green" onclick="submitTrade()">✅ Enregistrer le Trade</button><br/><br/>';
+}
+var _imgs={img1:null,img2:null,img3:null};
+function loadImg(input,boxId,key){
+  var file=input.files[0];if(!file)return;
+  var r=new FileReader();r.onload=function(e){
+    _imgs[key]=e.target.result;
+    var box=document.getElementById(boxId);
+    box.className='img-box filled';
+    box.innerHTML='<img src="'+e.target.result+'" style="width:100%;height:100%;object-fit:cover;border-radius:8px"/>';
+  };r.readAsDataURL(file);
+}
+function afterRender(){
+  _imgs={img1:null,img2:null,img3:null};
+  var now=new Date().toISOString().slice(0,16);
+  var ad=document.getElementById('a-date');if(ad)ad.value=now;
+  var aed=document.getElementById('a-exitd');if(aed)aed.value=now;
+  // Draw equity if on menu/report sub
+  if(menuSub==='report'){setTimeout(drawEquity,60)}
+}
+function submitTrade(){
+  var sym=(document.getElementById('a-sym').value||'').trim();
+  var entry=(document.getElementById('a-entry').value||'').trim();
+  if(!sym||!entry){notify('Symbol et Entry sont obligatoires','err');return}
+  var trade={symbol:sym,date:document.getElementById('a-date').value,direction:document.getElementById('a-dir').value,entry:entry,sl:document.getElementById('a-sl').value,tp:document.getElementById('a-tp').value,condition:document.getElementById('a-cond').value,type:document.getElementById('a-type').value,session:document.getElementById('a-sess').value,exit:document.getElementById('a-exit').value,exitDate:document.getElementById('a-exitd').value,result:parseFloat(document.getElementById('a-res').value)||0,note:document.getElementById('a-note').value,img1:_imgs.img1,img2:_imgs.img2,img3:_imgs.img3};
+  var trades=getTrades();trades.push(trade);saveTrades(trades);
+  notify('✅ Trade ajouté!');goPage('histo');
+}
+
+// ════════════════════════════════════════
+// JOURNAL
+// ════════════════════════════════════════
+var _jDate=new Date().toISOString().slice(0,10);
+function renderJournal(){
+  var journals=getJournals();
+  var today=new Date().toISOString().slice(0,10);
+  var dates=Object.keys(journals).sort().reverse();
+  if(!dates.includes(today))dates.unshift(today);
+  var entriesHtml=dates.map(function(d){
+    var label=new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+    var preview=(journals[d]||'').slice(0,40)||'Vide...';
+    return '<div class="j-day'+(d===_jDate?' active':'')+'" onclick="selectJDay(\''+d+'\')"><div class="j-day-date">'+label+'</div><div class="j-day-prev">'+preview+'</div></div>';
+  }).join('');
+  var selLabel=new Date(_jDate+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  selLabel=selLabel.charAt(0).toUpperCase()+selLabel.slice(1);
+  var txt=journals[_jDate]||'';
+  return '<div class="ph"><h2>Journal</h2><p>Notes quotidiennes et réflexions</p></div>'+
+  '<div class="j-entries">'+entriesHtml+'</div>'+
+  '<div class="j-editor"><div class="j-date-title">'+selLabel+'</div>'+
+  '<textarea class="j-textarea" id="j-text" placeholder="Écrivez vos réflexions, leçons apprises...">'+txt+'</textarea>'+
+  '<div class="inline-row" style="margin-top:10px"><button class="btn green sm" onclick="saveJournal()">💾 Sauvegarder</button><span class="saved-ok" id="j-saved" style="display:none">✓ Sauvegardé!</span></div></div><br/>';
+}
+function selectJDay(d){_jDate=d;render()}
+function saveJournal(){
+  var txt=document.getElementById('j-text').value;
+  var j=getJournals();j[_jDate]=txt;saveJournals(j);
+  var el=document.getElementById('j-saved');el.style.display='';setTimeout(function(){el.style.display='none'},2200);
+  notify('Journal sauvegardé!');
+}
+
+// ════════════════════════════════════════
+// MENU (sub-pages via Settings nav now)
+// ════════════════════════════════════════
+function renderMenu(){
+  if(menuSub==='strategy')return renderStrategy();
+  if(menuSub==='report')return renderReport();
+  if(menuSub==='calendar')return renderCalendar();
+  return '<div class="ph"><h2>Analytique</h2><p>Outils avancés de performance</p></div>'+
+  '<div class="menu-grid">'+
+  '<div class="menu-card" onclick="goSub(\'strategy\')"><div class="menu-icon">📈</div><div><h3>Strategy Builder</h3><p>Créez et gérez vos stratégies de trading</p></div></div>'+
+  '<div class="menu-card" onclick="goSub(\'report\')"><div class="menu-icon">📊</div><div><h3>Rapport & Equity Curve</h3><p>Analyses P&L, win rate, risk/reward + courbe de capital</p></div></div>'+
+  '<div class="menu-card" onclick="goSub(\'calendar\')"><div class="menu-icon">📅</div><div><h3>Calendrier P&L</h3><p>Visualisation couleur de vos profits jour par jour</p></div></div>'+
+  '</div>';
+}
+function goSub(s){menuSub=s;currentPage='menu';render()}
+function backMenu(){menuSub=null;currentPage='menu';render()}
+
+// ════════════════════════════════════════
+// STRATEGY
+// ════════════════════════════════════════
+var _stratAdding=false;
+function renderStrategy(){
+  var strats=getStrategies();
+  var addForm=_stratAdding?'<div class="form-section"><h3>Nouvelle Stratégie</h3><div class="form-grid">'+
+  '<div class="field"><label>Nom</label><input id="s-name" placeholder="Breakout London Session"/></div>'+
+  '<div class="field"><label>Timeframe</label><select id="s-tf"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option></select></div>'+
+  '<div class="field"><label>Indicateurs</label><input id="s-ind" placeholder="EMA 20, RSI..."/></div>'+
+  '<div class="field"><label>Risk/Reward</label><input id="s-rr" placeholder="1:2, 1:3..."/></div>'+
+  '</div><div class="field"><label>Conditions</label><input id="s-cond" placeholder="Décrire les conditions..."/></div>'+
+  '<button class="btn green sm" onclick="saveStrategy()">Sauvegarder</button> <button class="btn ghost sm" onclick="toggleStratForm()">Annuler</button></div>':'';
+  var list=strats.length?strats.map(function(s){
+    return '<div class="strat-item"><div><div class="strat-name">📈 '+s.name+'</div><div class="strat-meta">'+s.tf+' · '+s.ind+' · RR '+s.rr+'</div></div><button class="btn danger sm" onclick="deleteStrat('+s.id+')">✕</button></div>';
+  }).join(''):'<div style="color:var(--muted);padding:14px">Aucune stratégie. Créez la première!</div>';
+  return '<div class="sub-back"><button class="btn ghost sm" onclick="backMenu()">← Retour</button></div>'+
+  '<div class="ph"><h2>Strategy Builder</h2></div>'+
+  '<div style="margin-bottom:14px"><button class="btn green sm" onclick="toggleStratForm()">'+(_stratAdding?'✕ Annuler':'＋ Nouvelle')+'</button></div>'+addForm+list;
+}
+function toggleStratForm(){_stratAdding=!_stratAdding;render()}
+function saveStrategy(){
+  var name=(document.getElementById('s-name').value||'').trim();
+  if(!name){notify('Nom obligatoire','err');return}
+  var s={id:Date.now(),name:name,tf:document.getElementById('s-tf').value,ind:document.getElementById('s-ind').value,cond:document.getElementById('s-cond').value,rr:document.getElementById('s-rr').value};
+  var arr=getStrategies();arr.push(s);saveStrategies(arr);
+  _stratAdding=false;notify('Stratégie sauvegardée!');render();
+}
+function deleteStrat(id){var arr=getStrategies().filter(function(s){return s.id!==id});saveStrategies(arr);notify('Supprimée');render()}
+
+// ════════════════════════════════════════
+// REPORT + EQUITY CURVE
+// ════════════════════════════════════════
+function renderReport(){
+  var trades=getTrades();
+  var total=trades.reduce(function(s,t){return s+(t.result||0)},0);
+  var wins=trades.filter(function(t){return(t.result||0)>0});
+  var losses=trades.filter(function(t){return(t.result||0)<0});
+  var wr=trades.length?(wins.length/trades.length*100).toFixed(1):0;
+  var avgWin=wins.length?(wins.reduce(function(s,t){return s+t.result},0)/wins.length).toFixed(2):0;
+  var avgLoss=losses.length?(Math.abs(losses.reduce(function(s,t){return s+t.result},0)/losses.length)).toFixed(2):0;
+  var rr=avgLoss>0?(avgWin/avgLoss).toFixed(2):'—';
+  var best=trades.length?Math.max.apply(null,trades.map(function(t){return t.result||0})):0;
+  var worst=trades.length?Math.min.apply(null,trades.map(function(t){return t.result||0})):0;
+  var symMap={};
+  trades.forEach(function(t){if(!symMap[t.symbol])symMap[t.symbol]=0;symMap[t.symbol]+=(t.result||0)});
+  var syms=Object.entries(symMap).sort(function(a,b){return b[1]-a[1]});
+  var maxAbs=Math.max.apply(null,syms.map(function(s){return Math.abs(s[1])}).concat([1]));
+  var symBars=syms.map(function(s){var w=Math.abs(s[1])/maxAbs*100;return'<div class="rep-bar-row"><div class="rep-bar-lbl">'+s[0]+'</div><div class="rep-bar-track"><div class="rep-bar-fill" style="width:'+w+'%;background:'+(s[1]>=0?'var(--accent2)':'var(--red)')+'"></div></div><div class="rep-bar-val '+(s[1]>=0?'profit':'loss')+'">'+(s[1]>=0?'+':'')+s[1].toFixed(0)+'$</div></div>';}).join('');
+  return '<div class="sub-back"><button class="btn ghost sm" onclick="backMenu()">← Retour</button></div>'+
+  '<div class="ph"><h2>Rapport Performance</h2></div>'+
+  '<div class="stats-grid">'+
+  '<div class="stat-card sc-green"><div class="sc-label">P&L Total</div><div class="sc-val '+(total>=0?'pos':'neg')+'">'+(total>=0?'+':'')+total.toFixed(2)+'$</div></div>'+
+  '<div class="stat-card sc-blue"><div class="sc-label">Win Rate</div><div class="sc-val blue">'+wr+'%</div></div>'+
+  '<div class="stat-card sc-gold"><div class="sc-label">R/R moyen</div><div class="sc-val gold">1:'+rr+'</div></div>'+
+  '<div class="stat-card sc-red"><div class="sc-label">Trades</div><div class="sc-val pos">'+trades.length+'</div></div>'+
+  '</div>'+
+
+  // ── EQUITY CURVE ──
+  '<div class="equity-wrap">'+
+  '<div class="chart-title">📈 Equity Curve — Courbe de Capital</div>'+
+  '<svg class="equity-svg" id="equity-svg" viewBox="0 0 400 160" preserveAspectRatio="none"></svg>'+
+  '<div style="display:flex;justify-content:space-between;margin-top:6px">'+
+  '<span class="equity-label" id="eq-start">Start: 0$</span>'+
+  '<span class="equity-label" id="eq-peak" style="color:var(--accent2)">Peak: 0$</span>'+
+  '<span class="equity-label" id="eq-end">End: 0$</span>'+
+  '</div>'+
+  '<div class="equity-tooltip" id="eq-tip"></div>'+
+  '</div>'+
+
+  '<div class="form-section"><h3>Performance par Symbol</h3>'+(symBars||'<div style="color:var(--muted)">Aucune donnée. Ajoutez des trades!</div>')+'</div>'+
+  '<div class="form-section"><h3>Détails Statistiques</h3><div class="form-grid">'+
+  [['Gagnants',wins.length],['Perdants',losses.length],['Gain moy.',avgWin+'$'],['Perte moy.',avgLoss+'$'],['Meilleur','+'+best.toFixed(2)+'$'],['Pire',worst.toFixed(2)+'$']].map(function(row){
+    return '<div style="background:var(--bg2);border-radius:10px;padding:12px;border:1px solid var(--border)"><div style="font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">'+row[0]+'</div><div style="font-family:IBM Plex Mono,monospace;font-size:1.1rem;font-weight:600">'+row[1]+'</div></div>';
+  }).join('')+'</div></div>';
+}
+
+// Draw equity curve SVG
+function drawEquity(){
+  var svg=document.getElementById('equity-svg');
+  if(!svg)return;
+  var trades=getTrades().slice().sort(function(a,b){return(a.date||'').localeCompare(b.date||'')});
+  if(!trades.length){svg.innerHTML='<text x="200" y="85" text-anchor="middle" fill="var(--muted)" font-size="13" font-family=\'IBM Plex Sans\'>Aucun trade à afficher</text>';return}
+
+  // Build equity array
+  var pts=[0];var running=0;
+  trades.forEach(function(t){running+=(t.result||0);pts.push(running)});
+  var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts);
+  var range=mx-mn||1;
+  var W=400,H=160,PAD=10;
+
+  function px(i){return PAD+(W-PAD*2)*(i/(pts.length-1||1))}
+  function py(v){return H-PAD-(H-PAD*2)*((v-mn)/range)}
+
+  // Grid lines
+  var grid='';
+  for(var gi=0;gi<=4;gi++){
+    var gy=PAD+(H-PAD*2)*(gi/4);
+    var gv=mx-(range*(gi/4));
+    grid+='<line x1="'+PAD+'" y1="'+gy+'" x2="'+(W-PAD)+'" y2="'+gy+'" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="4,4"/>';
+    grid+='<text x="'+(W-PAD+3)+'" y="'+(gy+4)+'" font-size="7" fill="var(--muted)" font-family=\'IBM Plex Mono\'>'+(gv>=0?'+':'')+gv.toFixed(0)+'</text>';
+  }
+
+  // Zero line
+  var zeroY=py(0);
+  var zeroLine='<line x1="'+PAD+'" y1="'+zeroY+'" x2="'+(W-PAD)+'" y2="'+zeroY+'" stroke="var(--border)" stroke-width="1"/>';
+
+  // Path
+  var d=pts.map(function(v,i){return(i===0?'M':'L')+px(i).toFixed(1)+','+py(v).toFixed(1)}).join(' ');
+  // Area fill
+  var areaD=d+' L'+px(pts.length-1).toFixed(1)+','+py(0).toFixed(1)+' L'+px(0).toFixed(1)+','+py(0).toFixed(1)+' Z';
+  var lineColor=running>=0?'var(--accent2)':'var(--red)';
+  var fillColor=running>=0?'rgba(0,255,157,.15)':'rgba(255,59,107,.12)';
+
+  // Dots for each point
+  var dots=pts.map(function(v,i){
+    var c=v>=0?'var(--accent2)':'var(--red)';
+    return '<circle cx="'+px(i).toFixed(1)+'" cy="'+py(v).toFixed(1)+'" r="3" fill="'+c+'" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer" onmouseenter="showEqTip(event,'+i+','+v.toFixed(2)+')" onmouseleave="hideEqTip()"/>';
+  }).join('');
+
+  svg.innerHTML=grid+zeroLine+
+  '<path d="'+areaD+'" fill="'+fillColor+'"/>'+
+  '<path d="'+d+'" fill="none" stroke="'+lineColor+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+
+  dots;
+
+  var peak=Math.max.apply(null,pts);
+  var startEl=document.getElementById('eq-start');
+  var peakEl=document.getElementById('eq-peak');
+  var endEl=document.getElementById('eq-end');
+  if(startEl)startEl.textContent='Start: 0$';
+  if(peakEl)peakEl.textContent='Peak: +'+(peak>0?peak.toFixed(2):'0.00')+'$';
+  if(endEl)endEl.textContent='End: '+(running>=0?'+':'')+running.toFixed(2)+'$';
+}
+
+function showEqTip(e,i,v){
+  var tip=document.getElementById('eq-tip');
+  if(!tip)return;
+  var trades=getTrades().slice().sort(function(a,b){return(a.date||'').localeCompare(b.date||'')});
+  var label=i===0?'Start':(trades[i-1]?fmtDate(trades[i-1].date)+' · '+(trades[i-1].symbol||''):'Trade '+i);
+  tip.innerHTML='<span style="color:var(--muted);font-size:.68rem">'+label+'</span><br/><span style="color:'+(v>=0?'var(--accent2)':'var(--red)')+';font-weight:600">'+(v>=0?'+':'')+v.toFixed(2)+'$</span>';
+  tip.style.display='block';
+  tip.style.left=(e.offsetX+12)+'px';tip.style.top=(e.offsetY-40)+'px';
+}
+function hideEqTip(){var t=document.getElementById('eq-tip');if(t)t.style.display='none'}
+
+// ════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════
+var _calDate=new Date();
+function renderCalendar(){
+  var year=_calDate.getFullYear(),month=_calDate.getMonth();
+  var label=_calDate.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  label=label.charAt(0).toUpperCase()+label.slice(1);
+  var firstDay=new Date(year,month,1).getDay();
+  var daysInMonth=new Date(year,month+1,0).getDate();
+  var trades=getTrades();
+  var dayMap={};
+  trades.forEach(function(t){if(!t.date)return;var d=t.date.slice(0,10);if(!dayMap[d])dayMap[d]=0;dayMap[d]+=(t.result||0)});
+  var weekdays=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  var hdrs=weekdays.map(function(w){return'<div class="cal-hdr">'+w+'</div>'}).join('');
+  var cells='';
+  for(var i=0;i<firstDay;i++)cells+='<div class="cal-day empty"></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var pnl=dayMap[key];
+    var cls=pnl>0?'prof':pnl<0?'los':'';
+    var pnlHtml=pnl!==undefined&&pnl!==0?'<div class="cal-day-pnl">'+(pnl>=0?'+':'')+Math.round(pnl)+'$</div>':'';
+    cells+='<div class="cal-day '+cls+'"><div class="cal-day-num">'+d+'</div>'+pnlHtml+'</div>';
+  }
+  return '<div class="sub-back"><button class="btn ghost sm" onclick="backMenu()">← Retour</button></div>'+
+  '<div class="ph"><h2>Calendrier P&L</h2></div>'+
+  '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px">'+
+  '<div class="cal-nav"><button class="cal-nav-btn" onclick="calPrev()">&#8249;</button><h3>'+label+'</h3><button class="cal-nav-btn" onclick="calNext()">&#8250;</button></div>'+
+  '<div class="cal-grid">'+hdrs+cells+'</div>'+
+  '<div class="cal-legend"><div style="display:flex;align-items:center;gap:5px"><div class="cal-legend-dot" style="background:var(--accent2)"></div><span>Profitable</span></div><div style="display:flex;align-items:center;gap:5px"><div class="cal-legend-dot" style="background:var(--red)"></div><span>En perte</span></div></div>'+
+  '</div><br/>';
+}
+function calPrev(){_calDate=new Date(_calDate.getFullYear(),_calDate.getMonth()-1,1);render()}
+function calNext(){_calDate=new Date(_calDate.getFullYear(),_calDate.getMonth()+1,1);render()}
+
+// ════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════
+function renderSettings(){
+  if(settingsSub==='privacy')return renderPrivacy();
+  if(settingsSub==='appearance')return renderAppearance();
+  if(settingsSub==='analytics')return renderMenu();
+
+  var u=currentUser;
+  var trades=getTrades();
+  var journals=getJournals();
+  var joinDate=u.createdAt?new Date(u.createdAt).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'—';
+
+  return '<div class="ph"><h2>Settings</h2><p>Configuration & sécurité du compte</p></div>'+
+
+  '<div class="profile-card">'+
+  '<div class="profile-avatar-lg'+(u.isAdmin?' admin':'')+'">'+initials(u.fullname)+'</div>'+
+  '<div class="profile-info">'+
+  '<h3>'+u.fullname+(u.isAdmin?' <span class="admin-badge-big">👑 ADMIN</span>':'')+'</h3>'+
+  '<p>'+u.email+'</p>'+
+  '<div class="tag">🌍 '+u.country+'</div>'+
+  (u.isAdmin?'<div class="tag admin-tag">⚡ Accès complet au système</div>':'')+'</div>'+
+  '<div style="margin-left:auto;text-align:right;flex-shrink:0">'+
+  '<div style="font-size:.66rem;color:var(--muted);margin-bottom:4px">Membre depuis</div>'+
+  '<div style="font-size:.75rem;font-weight:600">'+joinDate+'</div>'+
+  (u.isAdmin?'':`<div style="font-size:.66rem;color:var(--muted);margin-top:5px">${trades.length} trades · ${Object.keys(journals).length} notes</div>`)+
+  '</div></div>'+
+
+  // ── App Essentials ──
+  '<div class="settings-section"><div class="settings-section-title">📱 App Essentials</div>'+
+
+  '<div class="settings-item">'+
+  '<div class="si-left"><div class="si-icon blue">⚙️</div><div><div class="si-title">App Settings</div><div class="si-desc">Notifications & préférences générales</div></div></div>'+
+  '<label class="toggle"><input type="checkbox" '+(appSettings.notifications?'checked':'')+' onchange="appSettings.notifications=this.checked;saveSettings();notify(\'Notifications: \'+(this.checked?\'ON\':\'OFF\'))"/><span class="toggle-slider"></span></label>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="goSettingsSub(\'appearance\')">'+
+  '<div class="si-left"><div class="si-icon purple">🎨</div><div><div class="si-title">Appearance</div><div class="si-desc">Dark / Light theme & couleurs</div></div></div>'+
+  '<div class="si-right">'+appSettings.theme+' →</div>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="goSettingsSub(\'analytics\')">'+
+  '<div class="si-left"><div class="si-icon green">📊</div><div><div class="si-title">Analytique & Menu</div><div class="si-desc">Rapport, Stratégie, Calendrier P&L</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="doSync()">'+
+  '<div class="si-left"><div class="si-icon gold">🔄</div><div><div class="si-title">Restore / Sync Data</div><div class="si-desc">Backend connection for online mode</div></div></div>'+
+  '<div id="sync-badge" class="sync-status"><span class="sync-dot"></span>Offline</div>'+
+  '</div>'+
+
+  '</div>'+
+
+  // ── Export Data ──
+  '<div class="settings-section"><div class="settings-section-title">📤 Export Data</div>'+
+
+  '<div class="settings-item" onclick="exportJSON()">'+
+  '<div class="si-left"><div class="si-icon green">📄</div><div><div class="si-title">Export JSON</div><div class="si-desc">Backup complet en format JSON</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="exportCSV()">'+
+  '<div class="si-left"><div class="si-icon blue">📊</div><div><div class="si-title">Export CSV</div><div class="si-desc">Trades en tableur Excel/Google Sheets</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="exportText()">'+
+  '<div class="si-left"><div class="si-icon orange">📝</div><div><div class="si-title">Export Rapport TXT</div><div class="si-desc">Résumé statistique en texte brut</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item danger-item" onclick="deleteAllTrades()">'+
+  '<div class="si-left"><div class="si-icon red">🗑️</div><div><div class="si-title">Delete All Trades</div><div class="si-desc">Supprimer tout l\'historique définitivement</div></div></div>'+
+  '<div class="si-right" style="color:var(--red)">→</div>'+
+  '</div>'+
+  '</div>'+
+
+  // ── Admin panel access ──
+  (u.isAdmin?'<div class="settings-section"><div class="settings-section-title">👑 Administration</div>'+
+  '<div class="settings-item" onclick="goPage(\'admin\')" style="border-color:rgba(255,213,79,.3);background:rgba(255,213,79,.04)">'+
+  '<div class="si-left"><div class="si-icon gold">👑</div><div><div class="si-title">Panneau Admin</div><div class="si-desc">Gérer utilisateurs, données et statistiques globales</div></div></div>'+
+  '<div class="si-right" style="color:var(--gold)">→</div>'+
+  '</div></div>':'')+
+
+  // ── Security ──
+  '<div class="settings-section"><div class="settings-section-title">🔐 Security & Policies</div>'+
+
+  '<div class="settings-item" onclick="doLogout()">'+
+  '<div class="si-left"><div class="si-icon blue">🚪</div><div><div class="si-title">Logout</div><div class="si-desc">Sign out of the app securely</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item danger-item" onclick="deleteAccount()">'+
+  '<div class="si-left"><div class="si-icon red">⚠️</div><div><div class="si-title">Delete Account</div><div class="si-desc">Supprimer définitivement votre compte</div></div></div>'+
+  '<div class="si-right" style="color:var(--red)">→</div>'+
+  '</div>'+
+
+  '<div class="settings-item" onclick="goSettingsSub(\'privacy\')">'+
+  '<div class="si-left"><div class="si-icon purple">🛡️</div><div><div class="si-title">Privacy Policy</div><div class="si-desc">Politique de confidentialité & données</div></div></div>'+
+  '<div class="si-right">→</div>'+
+  '</div></div>'+
+
+  '<div style="text-align:center;padding:8px 0 20px;color:var(--muted);font-size:.68rem">CTTRADING Journal Pro v3.0 · Made with ❤️</div>';
+}
+
+function goSettingsSub(s){settingsSub=s;currentPage='settings';render()}
+
+// ── APPEARANCE ──
+function renderAppearance(){
+  var accentColors=['#00d4ff','#00ff9d','#ff3b6b','#ffd54f','#a78bfa','#ff8c00'];
+  var accentDots=accentColors.map(function(c){
+    return '<div class="accent-dot'+(appSettings.accentColor===c?' selected':'')+'" style="background:'+c+'" onclick="setAccent(\''+c+'\')"></div>';
+  }).join('');
+  return '<div class="sub-back"><button class="btn ghost sm" onclick="goSettingsSub(null)">← Retour</button></div>'+
+  '<div class="ph"><h2>🎨 Appearance</h2><p>Personnalisez l\'interface</p></div>'+
+  '<div class="form-section"><h3>Thème de l\'app</h3>'+
+  '<div class="theme-picker">'+
+  '<div class="theme-opt'+(appSettings.theme==='dark'?' selected':'')+'" onclick="setTheme(\'dark\')">'+
+  '<div class="theme-preview"><div class="theme-preview-dark"><div class="theme-preview-dark-inner"></div></div></div>🌙 Dark</div>'+
+  '<div class="theme-opt'+(appSettings.theme==='light'?' selected':'')+'" onclick="setTheme(\'light\')">'+
+  '<div class="theme-preview"><div class="theme-preview-light"><div class="theme-preview-light-inner"></div></div></div>☀️ Light</div>'+
+  '</div></div>'+
+  '<div class="form-section"><h3>Couleur Accent</h3>'+
+  '<p style="font-size:.76rem;color:var(--muted);margin-bottom:10px">Choisissez la couleur principale de l\'interface</p>'+
+  '<div class="accent-colors">'+accentDots+'</div>'+
+  '</div>'+
+  '<div class="form-section"><h3>Devise d\'affichage</h3>'+
+  '<div class="field"><label>Devise</label><select onchange="appSettings.currency=this.value;saveSettings();notify(\'Devise: \'+this.value)">'+
+  ['USD','EUR','HTG','GBP','CAD','BRL'].map(function(c){return'<option '+(appSettings.currency===c?'selected':'')+'>'+c+'</option>'}).join('')+
+  '</select></div></div>';
+}
+
+function setTheme(t){
+  appSettings.theme=t;saveSettings();applyTheme();
+  notify('Thème '+(t==='dark'?'🌙 Dark':'☀️ Light')+' activé!');
+  goSettingsSub('appearance');
+}
+function setAccent(c){
+  appSettings.accentColor=c;saveSettings();
+  document.documentElement.style.setProperty('--accent',c);
+  notify('Couleur accent changée!');
+  goSettingsSub('appearance');
+}
+
+// ── SYNC / EXPORT ──
+function doSync(){
+  notify('⏳ Connexion au serveur...');
+  setTimeout(function(){notify('⚠️ Serveur offline — backend à connecter','err')},1800);
+}
+
+function exportJSON(){
+  var data={user:{name:currentUser.fullname,email:currentUser.email,country:currentUser.country},trades:getTrades(),journals:getJournals(),strategies:getStrategies(),exportedAt:new Date().toISOString(),version:'3.0'};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='cttrading_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  URL.revokeObjectURL(url);notify('📄 JSON exporté!');
+}
+
+function exportCSV(){
+  var trades=getTrades();
+  if(!trades.length){notify('Aucun trade à exporter','err');return}
+  var headers='Date,Symbol,Direction,Entry,SL,TP,Exit,Résultat,Type,Session,Note\n';
+  var rows=trades.map(function(t){
+    return[fmtDate(t.date),t.symbol,t.direction,t.entry,t.sl,t.tp,t.exit,(t.result||0).toFixed(2),t.type,t.session,(t.note||'').replace(/,/g,';')].join(',');
+  }).join('\n');
+  var blob=new Blob([headers+rows],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='cttrading_trades_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  URL.revokeObjectURL(url);notify('📊 CSV exporté!');
+}
+
+function exportText(){
+  var trades=getTrades();
+  var total=trades.reduce(function(s,t){return s+(t.result||0)},0);
+  var wins=trades.filter(function(t){return(t.result||0)>0});
+  var wr=trades.length?(wins.length/trades.length*100).toFixed(1):0;
+  var best=trades.length?Math.max.apply(null,trades.map(function(t){return t.result||0})):0;
+  var worst=trades.length?Math.min.apply(null,trades.map(function(t){return t.result||0})):0;
+  var txt='═══════════════════════════════\n'+
+  '   CTTRADING JOURNAL — RAPPORT\n'+
+  '═══════════════════════════════\n'+
+  'Trader  : '+currentUser.fullname+'\n'+
+  'Email   : '+currentUser.email+'\n'+
+  'Date    : '+new Date().toLocaleDateString('fr-FR')+'\n'+
+  '───────────────────────────────\n'+
+  'STATISTIQUES GÉNÉRALES\n'+
+  '───────────────────────────────\n'+
+  'Total Trades : '+trades.length+'\n'+
+  'Gagnants     : '+wins.length+'\n'+
+  'Perdants     : '+(trades.length-wins.length)+'\n'+
+  'Win Rate     : '+wr+'%\n'+
+  'P&L Total    : '+(total>=0?'+':'')+total.toFixed(2)+'$\n'+
+  'Meilleur     : +'+best.toFixed(2)+'$\n'+
+  'Pire         : '+worst.toFixed(2)+'$\n'+
+  '───────────────────────────────\n'+
+  'HISTORIQUE DES TRADES\n'+
+  '───────────────────────────────\n'+
+  trades.slice(-20).map(function(t){
+    return fmtDate(t.date)+' | '+t.symbol+' | '+(t.direction)+' | '+(t.result>=0?'+':'')+t.result.toFixed(2)+'$';
+  }).join('\n')+'\n'+
+  '═══════════════════════════════\n'+
+  'Généré par CTTRADING Journal Pro v3.0';
+  var blob=new Blob([txt],{type:'text/plain;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='cttrading_rapport_'+new Date().toISOString().slice(0,10)+'.txt';a.click();
+  URL.revokeObjectURL(url);notify('📝 Rapport TXT exporté!');
+}
+
+function deleteAllTrades(){
+  openModal('🗑️ Supprimer tous les trades','Cette action supprimera TOUS vos trades définitivement.',function(){
+    saveTrades([]);notify('Tous les trades supprimés');render();
+  },'Supprimer tout');
+}
+function deleteAccount(){
+  if(currentUser.isAdmin){notify('Impossible de supprimer le compte admin','err');return}
+  openModal('⚠️ Supprimer le compte','Cette action supprimera DÉFINITIVEMENT votre compte et toutes vos données.',function(){
+    var db=getDB();
+    db.users=db.users.filter(function(u){return u.id!==currentUser.id});
+    delete db.trades[currentUser.id];delete db.journals[currentUser.id];delete db.strategies[currentUser.id];
+    saveDB(db);sessionStorage.removeItem('ct_user_v3');currentUser=null;
+    document.getElementById('app-main').style.display='none';
+    document.getElementById('auth-section').style.display='';
+    notify('Compte supprimé définitivement');
+  },'Supprimer définitivement');
+}
+
+// ── PRIVACY ──
+function renderPrivacy(){
+  return '<div class="sub-back"><button class="btn ghost sm" onclick="goSettingsSub(null)">← Retour</button></div>'+
+  '<div class="ph"><h2>🛡️ Privacy Policy</h2><p>Dernière mise à jour: Avril 2025</p></div>'+
+  '<div class="privacy-content">'+
+  '<h4>1. Collecte des données</h4>CTTRADING Journal collecte uniquement les informations que vous fournissez: nom, email, pays, téléphone et données de trading. Aucune collecte automatique sans consentement.'+
+  '<h4>2. Stockage</h4>Toutes vos données sont stockées localement sur votre appareil (localStorage). En mode offline, aucune donnée n\'est transmise à des serveurs externes.'+
+  '<h4>3. Utilisation</h4>Vos données servent uniquement à générer vos analyses personnelles. Nous ne vendons, ne partageons ni ne monétisons vos données.'+
+  '<h4>4. Sécurité</h4>Les mots de passe sont hachés avant stockage. Utilisez un mot de passe unique et fort.'+
+  '<h4>5. Vos droits</h4>Vous pouvez: exporter vos données (JSON/CSV/TXT), supprimer tous vos trades, ou supprimer entièrement votre compte — à tout moment.'+
+  '<h4>6. Contact</h4>Pour toute question: support@cttrading.app'+
+  '</div><br/>';
+}
+
+// ════════════════════════════════════════
+// ADMIN PANEL
+// ════════════════════════════════════════
+function renderAdmin(){
+  if(!currentUser||!currentUser.isAdmin){return '<div class="empty-state">Accès refusé</div>'}
+  var db=getDB();
+  var allUsers=db.users;
+  var totalTrades=Object.values(db.trades).reduce(function(s,arr){return s+(arr?arr.length:0)},0);
+  var totalPnl=Object.values(db.trades).reduce(function(s,arr){return s+(arr||[]).reduce(function(ss,t){return ss+(t.result||0)},0)},0);
+  var totalJournals=Object.values(db.journals).reduce(function(s,obj){return s+Object.keys(obj||{}).length},0);
+
+  var userRows=allUsers.length?allUsers.map(function(u,i){
+    var uTrades=(db.trades[u.id]||[]).length;
+    var uPnl=(db.trades[u.id]||[]).reduce(function(s,t){return s+(t.result||0)},0);
+    return '<div class="admin-user-row">'+
+    '<div style="display:flex;align-items:center;gap:10px">'+
+    '<div class="avatar" style="width:34px;height:34px;font-size:.78rem">'+initials(u.fullname)+'</div>'+
+    '<div class="admin-user-info"><h4>'+u.fullname+'</h4><p>'+u.email+' · '+u.country+'</p><p style="margin-top:2px;font-size:.7rem;color:var(--muted)">'+uTrades+' trades · P&L: '+(uPnl>=0?'+':'')+uPnl.toFixed(2)+'$</p></div>'+
+    '</div>'+
+    '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">'+
+    '<span style="font-size:.68rem;color:var(--muted)">'+new Date(u.createdAt||Date.now()).toLocaleDateString('fr-FR')+'</span>'+
+    '<button class="btn danger sm" onclick="adminDeleteUser(\''+u.id+'\')">Supprimer</button>'+
+    '</div></div>';
+  }).join(''):'<div class="empty-state">Aucun utilisateur inscrit.</div>';
+
+  return '<div class="ph"><h2>👑 Admin Panel</h2><p>Carl-Roobens Pierre — Accès complet</p></div>'+
+
+  // Global stats
+  '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:20px">'+
+  '<div class="admin-stat"><div class="admin-stat-val">'+allUsers.length+'</div><div class="admin-stat-lbl">Utilisateurs</div></div>'+
+  '<div class="admin-stat"><div class="admin-stat-val">'+totalTrades+'</div><div class="admin-stat-lbl">Trades total</div></div>'+
+  '<div class="admin-stat"><div class="admin-stat-val" style="color:'+(totalPnl>=0?'var(--accent2)':'var(--red)')+'">'+(totalPnl>=0?'+':'')+totalPnl.toFixed(0)+'$</div><div class="admin-stat-lbl">P&L Global</div></div>'+
+  '<div class="admin-stat"><div class="admin-stat-val">'+totalJournals+'</div><div class="admin-stat-lbl">Notes journal</div></div>'+
+  '</div>'+
+
+  // User management
+  '<div class="form-section"><h3>👥 Gestion des Utilisateurs ('+allUsers.length+')</h3>'+
+  userRows+
+  '</div>'+
+
+  // Admin actions
+  '<div class="form-section"><h3>⚙️ Actions Administrateur</h3>'+
+  '<div class="inline-row">'+
+  '<button class="btn gold sm" onclick="adminExportAll()">📦 Export All Data</button>'+
+  '<button class="btn purple sm" onclick="adminBroadcast()">📢 Broadcast Notice</button>'+
+  '<button class="btn danger sm" onclick="adminReset()">🗑️ Reset DB</button>'+
+  '</div></div>'+
+
+  // Backend status
+  '<div class="form-section"><h3>🌐 Backend Status</h3>'+
+  '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">'+
+  '<div class="sync-status"><span class="sync-dot"></span>Local Storage Active</div>'+
+  '<div style="font-size:.76rem;color:var(--muted)">Firebase / Backend: Non connecté</div>'+
+  '<button class="btn green sm" onclick="adminConnectBackend()">Connecter Backend</button>'+
+  '</div></div>'+
+
+  '<div class="sub-back"><button class="btn ghost sm" onclick="goPage(\'settings\')">← Retour Settings</button></div>';
+}
+
+function adminDeleteUser(uid){
+  openModal('Supprimer utilisateur','Supprimer cet utilisateur et toutes ses données définitivement?',function(){
+    var db=getDB();
+    db.users=db.users.filter(function(u){return u.id!=uid});
+    delete db.trades[uid];delete db.journals[uid];delete db.strategies[uid];
+    saveDB(db);notify('Utilisateur supprimé');render();
+  },'Supprimer');
+}
+function adminExportAll(){
+  var db=getDB();
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='cttrading_ADMIN_full_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  URL.revokeObjectURL(url);notify('📦 Export admin complet!');
+}
+function adminBroadcast(){notify('📢 Broadcast: Fonctionnalité backend requise')}
+function adminReset(){
+  openModal('⚠️ RESET COMPLET','Cette action va supprimer TOUS les utilisateurs et données de la base. Action irréversible!',function(){
+    saveDB({users:[],trades:{},journals:{},strategies:{}});
+    notify('Base de données réinitialisée');render();
+  },'RESET TOTAL');
+}
+function adminConnectBackend(){notify('⚙️ Backend Firebase — À configurer dans le code source')}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+if(currentUser){goPage(currentUser.isAdmin?'admin':'dash')}
+</script>
+</body>
+</html>
